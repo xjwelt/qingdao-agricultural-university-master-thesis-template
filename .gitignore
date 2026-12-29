@@ -1,0 +1,37 @@
+# LaTeX、BibTeX 和 latexmk 的中间文件。保留示例 main.pdf 和 PDF 插图。
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.lof
+*.lot
+*.out
+*.run.xml
+*.synctex
+*.synctex.gz
+*.synctex.gz(busy)
+*.toc
+*.toe
+*.xdv
+*.dvi
+*.idx
+*.ilg
+*.ind
+/build/
+/out/
+
+# 本地交接材料及仓库备份
+/HANDOFF.md
+/qau-handoff*.zip
+/*.bundle
+
+# 编辑器和操作系统临时文件
+*~
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

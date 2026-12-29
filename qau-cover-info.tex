@@ -1,15 +1,8 @@
-% ============================================================
-% 青岛农业大学毕业论文封面/英文扉页固定参数表（最终版）
-% 使用方法：
-% 1. 学硕：保留“学术型硕士参数”这一组；
-%    同时确保“专业型硕士参数”整组前面都有 % 注释。
-% 2. 专硕：取消“专业型硕士参数”整组前面的 %；
-%    再把“学术型硕士参数”整组逐行加上 % 注释。
-% 3. 只需要二选一，谁生效就保留谁不注释。
-% ============================================================
+% 学位类型二选一，只切换下面两行即可。
+\academicmaster
+% \professionalmaster
 
-% ===== 公共参数（中文封面 + 英文扉页） =====
-% 这一组无论学硕还是专硕通常都要填写。
+% 公共参数。分类号、UDC 和密级按实际情况填写。
 \classification{}
 \udc{}
 \secrecy{}
@@ -20,35 +13,27 @@
 \submitmonthcn{六}
 \covercityen{Qingdao, China}
 \submitdateen{June, 2026}
-\authornameen{San Zhang}
-% 英文信息建议与学校最终英文版材料保持一致。
-\supervisoren{Si Li}
-\secondsupervisoren{Wu Wang}
+% 中文题目一般不超过 20 字，可按需要另加副题目。
+% 长题换行测试可改用下列中英文题目：
+% \titlecn{抗坏血酸处理对鲜切苹果褐变抑制效果及品质保持机制的研究}
+% \titleen{Study on the Effect of Ascorbic Acid Treatment on Browning Inhibition and Quality Maintenance Mechanisms in Fresh-Cut Apples}
+\titlecn{抗坏血酸抑制鲜切苹果褐变与品质保持机制}
+\titleen{Mechanisms of Browning Inhibition and Quality Retention in Ascorbic Acid-Treated Fresh-Cut~Apples}
+\authorname{张三}
+\authornameen{Zhang San}
+\supervisor{李四\quad 教授}
+\supervisoren{Li Si}
+
+% 学术型硕士
+\major{食品科学与工程}
+\direction{果蔬贮藏与加工}
 \collegeen{College of Food Science and Engineering}
 \degreenameen{Master of Engineering}
-\degreecategoryen{Master of Agronomy}
-\professionalfielden{Food and Nutrition}
 
-% ============================================================
-% 学术型硕士参数（启用时，请取消下面整段注释，并把后面的专硕部分注释掉）
-% ============================================================
-%\academicmaster
-%\titlecn{抗坏血酸处理对鲜切苹果褐变抑制效果及品质保持机制的研究}
-%\titleen{Study on the Effect of Ascorbic Acid Treatment on Browning Inhibition and Quality Maintenance Mechanisms in Fresh-Cut Apples}
-%\authorname{张三}
-%\supervisor{李四\quad 教授}
-%\major{食品科学与工程}
-%\direction{果蔬贮藏与加工}
-
-% ============================================================
-% 专业型硕士参数（当前默认启用）
-% 二选一：当前仓库默认启用专硕示例，提交前请按本人学位类型核对。
-% ============================================================
-\professionalmaster
-\titlecn{抗坏血酸处理对鲜切苹果褐变抑制效果及品质保持机制的研究}
-\titleen{Study on the Effect of Ascorbic Acid Treatment on Browning Inhibition and Quality Maintenance Mechanisms in Fresh-Cut Apples}
-\authorname{张三}
-\supervisor{李四\quad 教授}
+% 专业型硕士应填写校内和校外导师。无专业领域的类别可将中英文字段留空。
 \secondsupervisor{王五\quad 高级工程师}
+\secondsupervisoren{Wang Wu}
 \degreecategory{农业硕士}
+\degreecategoryen{Master of Agronomy}
 \professionalfield{食品与营养}
+\professionalfielden{Food and Nutrition}

@@ -1,5 +1,5 @@
 %%
-%% This is file `gbt7714-author-year.bst',
+%% gbt7714-qau-ay.bst: QAU adaptation of gbt7714-author-year.bst.
 %% generated with the docstrip utility.
 %%
 %% The original source files were:
@@ -64,13 +64,13 @@ STRINGS {
 
 FUNCTION {load.config}
 {
-  #2 'citation.et.al.min :=
+  #3 'citation.et.al.min :=
   #1 'citation.et.al.use.first :=
   #4 'bibliography.et.al.min :=
   #3 'bibliography.et.al.use.first :=
   #0 'uppercase.name :=
   #0 'terms.in.macro :=
-  #1 'year.after.author :=
+  #0 'year.after.author :=
   #0 'period.after.author :=
   #0 'italic.book.title :=
   #1 'sentence.case.title :=
@@ -79,8 +79,8 @@ FUNCTION {load.config}
   #0 'show.patent.country :=
   #1 'show.mark :=
   #0 'space.before.mark :=
-  #0 'show.medium.type :=
-  "slash" 'component.part.label :=
+  #1 'show.medium.type :=
+  "period" 'component.part.label :=
   #0 'short.journal :=
   #0 'italic.journal :=
   #0 'bold.journal.volume :=
@@ -90,7 +90,7 @@ FUNCTION {load.config}
   #0 'wave.dash.in.pages :=
   #1 'show.urldate :=
   #1 'show.url :=
-  #1 'show.doi :=
+  #0 'show.doi :=
   #1 'show.preprint :=
   #0 'show.note :=
   #0 'show.english.translation :=
@@ -1114,7 +1114,7 @@ FUNCTION {format.mark}
       'entry.mark :=
       space.before.mark
         { " " }
-        { "\allowbreak" }
+        { "" }
       if$
       "[" * entry.mark * "]" *
     }
@@ -1440,7 +1440,7 @@ FUNCTION {format.journal.volume}
 
 FUNCTION {format.journal.number}
 { number empty$ not
-    { "\allowbreak (" number * ")" * }
+    { "\allowbreak(" number * ")" * }
     { "" }
   if$
 }
@@ -1727,7 +1727,8 @@ FUNCTION {monograph}
     { format.year "year" output.check }
     'skip$
   if$
-  format.pages bbl.pages.colon output.after
+  new.sentence
+  format.pages output
   format.urldate "" output.after
   output.url
   output.doi
@@ -1752,7 +1753,7 @@ FUNCTION {incollection}
   if$
   new.block
   format.title "title" output.check
-  "M" set.entry.mark
+  "A" set.entry.mark
   format.mark "" output.after
   new.block
   format.translators output
@@ -1760,6 +1761,7 @@ FUNCTION {incollection}
   format.editors output
   new.block
   format.series.vol.num.booktitle "booktitle" output.check
+  "\allowbreak[C]" "" output.after
   new.block
   format.edition output
   new.block
@@ -1768,7 +1770,8 @@ FUNCTION {incollection}
     { format.year "year" output.check }
     'skip$
   if$
-  format.extracted.pages bbl.pages.colon output.after
+  new.sentence
+  format.extracted.pages output
   format.urldate "" output.after
   output.url
   output.doi
@@ -1847,9 +1850,17 @@ FUNCTION {journal.article}
     { format.date "year" output.check }
     'skip$
   if$
-  format.journal.volume output
-  format.journal.number "" output.after
-  format.journal.pages bbl.pages.colon output.after
+  entry.mark "N" =
+    { number empty$ { pages } { number } if$
+      duplicate$ empty$
+        'pop$
+        { "(" swap$ * ")" * "" output.after }
+      if$
+    }
+    { format.journal.volume output
+      format.journal.number "" output.after
+      format.journal.pages bbl.pages.colon output.after }
+  if$
   format.urldate "" output.after
   output.url
   output.doi
@@ -1873,10 +1884,12 @@ FUNCTION {patent}
     'skip$
   if$
   new.block
-  format.title "title" output.check
+  title "title" output.check
   "P" set.entry.mark
   format.mark "" output.after
   new.block
+  address empty$ { location field.or.null } { address } if$ output
+  number bbl.colon output.after
   format.date "year" output.check
   format.urldate "" output.after
   output.url
@@ -1894,34 +1907,18 @@ FUNCTION {electronic}
   output.translation
   format.authors output
   author format.key output
-  year.after.author
-    { period.after.author
-        'new.sentence
-        'skip$
-      if$
-      format.year "year" output.check
-    }
-    'skip$
-  if$
   new.block
   format.series.vol.num.title "title" output.check
   "EB" set.entry.mark
   format.mark "" output.after
   new.block
   format.address.publisher output
-  year.after.author not
-    { date empty$
-        { format.date output }
-        'skip$
-      if$
-    }
+  output.url
+  date empty$ { format.date } { date } if$ output
+  urldate empty$ not
+    { urldate "/" output.after }
     'skip$
   if$
-  format.pages bbl.pages.colon output.after
-  format.editdate "" output.after
-  format.urldate "" output.after
-  output.url
-  output.doi
   new.block
   format.note output
   fin.entry
@@ -1993,7 +1990,8 @@ FUNCTION {misc}
       booktitle empty$ not
         'incollection
         { publisher empty$ not
-            'monograph
+            { type$ "misc" = { "Z" set.entry.mark } 'skip$ if$
+              monograph }
             { eprint empty$ not archivePrefix empty$ not or
                 'preprint
                 { entry.is.electronic
@@ -2026,7 +2024,7 @@ FUNCTION {book} { monograph }
 FUNCTION {booklet} { book }
 
 FUNCTION {collection}
-{ "G" set.entry.mark
+{ "C" set.entry.mark
   monograph
 }
 
@@ -2040,10 +2038,11 @@ FUNCTION {dataset}
   electronic
 }
 
-FUNCTION {inbook} { book }
+FUNCTION {inbook}
+{ booktitle empty$ 'book 'incollection if$ }
 
 FUNCTION {inproceedings}
-{ "C" set.entry.mark
+{ "A" set.entry.mark
   incollection
 }
 
@@ -2086,8 +2085,12 @@ FUNCTION {software}
 }
 
 FUNCTION {standard}
-{ "S" set.entry.mark
-  misc
+{ output.bibitem
+  number "number" output.check
+  title "title" output.check
+  "S" set.entry.mark
+  format.mark "" output.after
+  fin.entry
 }
 
 FUNCTION {techreport}
@@ -2191,43 +2194,24 @@ FUNCTION {format.lab.name}
   if$
 }
 
+% QAU: both authors for a pair, first author only for three or more.
 FUNCTION {format.lab.names.base}
 { 's :=
   s num.names$ 'numnames :=
-  numnames #1 =
-    { s #1 format.lab.name }
-    { numnames #2 =
-        { entry.lang lang.en =
-            { s #1 format.lab.name " \& " * s #2 format.lab.name * }
-            { s #1 format.lab.name ", " * s #2 format.lab.name * }
-          if$
-        }
-        { numnames #3 =
-            { entry.lang lang.en =
-                { s #1 format.lab.name ", " * s #2 format.lab.name * ", \& " * s #3 format.lab.name * }
-                { s #1 format.lab.name ", " * s #2 format.lab.name * ", " * s #3 format.lab.name * }
-              if$
-            }
-            { s #1 format.lab.name bbl.space * citation.et.al * }
-          if$
-        }
+  s #1 format.lab.name
+  numnames #2 =
+    { entry.lang lang.zh = { "和" } { " and " } if$
+      * s #2 format.lab.name * }
+    { numnames #2 >
+        { entry.lang lang.zh = 'skip$ { "~" * } if$
+          citation.et.al * }
+        'skip$
       if$
     }
   if$
 }
 
-FUNCTION {format.lab.names.alt}
-{ 's :=
-  s num.names$ 'numnames :=
-  numnames #3 >
-    { entry.lang lang.en =
-        { s #1 format.lab.name ", " * s #2 format.lab.name * ", " * citation.et.al * }
-        { s #1 format.lab.name ", " * s #2 format.lab.name * bbl.space * citation.et.al * }
-      if$
-    }
-    { s format.lab.names.base }
-  if$
-}
+FUNCTION {format.lab.names.alt} { format.lab.names.base }
 
 FUNCTION {author.key.label}
 { author empty$
@@ -2529,7 +2513,7 @@ FUNCTION {anonymous.sort}
 
 FUNCTION {warn.empty.key}
 { entry.lang lang.zh =
-    { "empty key in " cite$ * warning$ }
+    { "Add a pinyin key for Chinese author sorting in " cite$ * warning$ }
     'skip$
   if$
 }
@@ -2542,7 +2526,7 @@ FUNCTION {author.sort}
         { author sort.format.names }
       if$
     }
-    { key }
+    { key sortify }
   if$
 }
 
@@ -2558,7 +2542,7 @@ FUNCTION {author.editor.sort}
         { author sort.format.names }
       if$
     }
-    { key }
+    { key sortify }
   if$
 }
 
@@ -2574,7 +2558,7 @@ FUNCTION {author.organization.sort}
         { author sort.format.names }
       if$
     }
-    { key }
+    { key sortify }
   if$
 }
 
@@ -2590,7 +2574,7 @@ FUNCTION {editor.organization.sort}
         { editor sort.format.names }
       if$
     }
-    { key }
+    { key sortify }
   if$
 }
 
@@ -2621,10 +2605,11 @@ FUNCTION {presort}
   *
   "    "
   *
-  year field.or.null sortify
+  year empty$ { date field.or.null } { year } if$ sortify
   *
-  "    "
-  *
+  "    " *
+  date field.or.null sortify *
+  "    " *
   cite$
   *
   #1 entry.max$ substring$

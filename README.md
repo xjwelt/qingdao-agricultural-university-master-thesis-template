@@ -7,7 +7,8 @@
 ## 模板特点
 
 - 支持**学术型硕士 / 专业型硕士**两套封面信息切换
-- 默认采用 **GB/T 7714 著者-年份制** 参考文献样式，并支持切换为顺序编码制
+- 按学校规范使用著者－年份制，文后依次列中文、英文文献
+- 同一处填写中英文标题，两份目录自动同步编号、页码和链接
 
 ## 目录结构
 
@@ -17,7 +18,7 @@ qau-thesis-final-zhu/
 ├── qau-thesis.sty               % 样式文件
 ├── qau-cover-info.tex           % 封面与扉页信息总表
 ├── ref.bib                      % 参考文献数据库
-├── gbt7714-qau.bst              % 顺序编码制样式
+├── gbt7714-qau.bst              % 顺序编码制样式（保留备用，本规范不使用）
 ├── gbt7714-qau-ay.bst           % 著者-年份制样式（默认）
 ├── frontmatter/                 % 封面、扉页、摘要、目录等前置部分
 ├── chapters/                    % 正文章节
@@ -33,13 +34,17 @@ qau-thesis-final-zhu/
 
 优先编辑 `qau-cover-info.tex`。
 
-该文件已经分成两部分：
-- 学术型硕士参数
-- 专业型硕士参数
-
-实际使用时只保留其中一组生效，另一组整段注释掉。
+文件开头只启用 `\academicmaster` 或 `\professionalmaster` 中的一行。当前启用学硕。两套封面共用题目、姓名、导师和日期。提交前核对分类号、UDC、密级、学位名称和个人信息。专硕应填写校内、校外导师，无专业领域的类别可同时留空中英文字段。
 
 ### 2. 修改正文内容
+
+以下命令会同步生成中英文目录条目。单独使用标准章节命令只生成中文条目。
+
+```tex
+\QAUchapter{材料与方法}{Materials and Methods}\label{chap:methods}
+\QAUsection{试验材料}{Materials}\label{sec:materials}
+\QAUsubsection{主要试剂}{Reagents}
+```
 
 - 在 `chapters/` 中按章写作
 - 在 `frontmatter/abstract-cn.tex` 和 `frontmatter/abstract-en.tex` 中填写摘要
@@ -51,26 +56,32 @@ qau-thesis-final-zhu/
 默认图片目录为：
 - `figures/`：正文插图
 
+图题放在图下，表题放在表上。题注内用 `\QAUcaptionEN{English caption}` 自动生成英文图号或表号。使用三线表，数据注明单位，数字与单位之间留空格（如 `50~kg`）。
+
 ### 4. 管理参考文献
 
-参考文献数据库文件为 `ref.bib`。
+在 `ref.bib` 中维护条目，正文用 `\citep{keyA,keyB}` 或 `\citet{keyA}` 引用。保留 `gbt7714-qau-ay` 样式。
 
-当前 `main.tex` 默认设置为：
-
-```tex
-\bibliographystyle{gbt7714-qau-ay}
-```
-
-这表示使用**著者-年份制**。如需切换为顺序编码制，可改为：
-
-```tex
-\bibliographystyle{gbt7714-qau}
-```
+- 中文作者间用 `and` 分隔。**每条中文文献填写拼音排序字段**，例如 `author = {张三 and 李四}, key = {zhang san}, language = {chinese}`。`key` 是条目内的排序字段，与引用键分开。BibTeX 无法可靠推断多音字，缺少该字段会给出警告。
+- 同一作者同年发表多篇时，补充 `date = {2025-03-08}` 等日期以确定 a、b 后缀的先后。日期相同时按引用键排序。
+- 普通期刊仅填写 DOI 时仍标作 [J]。电子资源可填写 `url`、`urldate` 和 `medium`（如 CD、OL）。
 
 ## 编译方式
 
-推荐使用 **XeLaTeX + BibTeX + XeLaTeX + XeLaTeX**。
+推荐使用较新的 TeX Live 和 XeLaTeX。模板使用 Windows 的宋体、新宋体、黑体、仿宋、楷体及 Times New Roman。项目根目录运行以下命令可自动执行 BibTeX 和必要的多轮交叉引用更新。
 
+```sh
+latexmk -xelatex main.tex
+```
+
+也可手动运行 `xelatex main.tex` → `bibtex main` → `xelatex main.tex` → `xelatex main.tex`。若日志仍提示交叉引用变化，再运行一次 XeLaTeX。只运行一次 XeLaTeX 无法从空目录生成完整参考文献。英文目录使用辅助文件 `main.toe`。
+
+## 版式核对说明
+
+- 学硕、专硕分别保留附件 1、2 和附件 3、4 的字段和结构。学硕未单列字号的三项暂按专硕标注执行。封面论文类型为小初黑体（36 磅），信息栏右侧为小三楷体（15 磅），英文扉页论文题目为二号（22 磅）。专硕独有的英文论文类型行为小一（24 磅）。
+- 封面不显示页码。英文扉页起前置部分按阿拉伯数字单独编页，正文另从 1 开始，附录及结尾继续编号。页码基线距纸底 2.1 cm。
+- 正文和中文摘要固定 21 磅。倍数行距按附件 6～8、10 实测的 1.5 倍行距约 23.37 磅校准，使用 `\QAUline` 表示 15.6 磅的基准值。后续对照 Word 原稿时可集中调整。
+- 示例内容仅用于排版，提交前替换摘要、图表数据、个人简历和成果等信息。书脊与封底留给印刷环节处理。
 
 ## 关键文件说明
 

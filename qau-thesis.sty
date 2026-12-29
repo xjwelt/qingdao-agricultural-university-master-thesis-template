@@ -1,33 +1,36 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{qau-thesis}[2026/03/20 Qingdao Agricultural University thesis template]
+\ProvidesPackage{qau-thesis}[2026/12/28 Qingdao Agricultural University thesis template]
 % 样式文件：集中控制页边距、标题、页眉页脚、目录、参考文献和附录版式。
 
-\RequirePackage[a4paper,top=2.9cm,bottom=2.8cm,left=2.5cm,right=2.5cm,headheight=14pt,headsep=0.5cm,footskip=2.1cm]{geometry}
+% 页码基线距纸底 = 2.8 cm 下边距 - 0.7 cm 正文至页码距离。
+% 页眉横线中心距纸顶 22.4 mm，headsep 计入 0.4 pt 横线的一半。
+\RequirePackage[a4paper,top=2.9cm,bottom=2.8cm,left=2.5cm,right=2.5cm,headheight=14pt,headsep=\dimexpr29mm-22.4mm+0.2pt\relax,footskip=0.7cm]{geometry}
 \RequirePackage{graphicx}
 \RequirePackage{xcolor}
 \RequirePackage{fancyhdr}
-\RequirePackage{setspace}
+\RequirePackage{needspace}
 \RequirePackage{indentfirst}
 \RequirePackage{booktabs,longtable,array,multirow}
 \RequirePackage{amsmath,amssymb}
 \RequirePackage{caption,subcaption}
-\RequirePackage{tocloft}
 \RequirePackage{chngcntr}
 \RequirePackage[authoryear,round]{natbib}
-\RequirePackage[unicode,colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+\RequirePackage[unicode,hypertexnames=false,colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
 \RequirePackage{ifthen}
 \RequirePackage{etoolbox}
 \RequirePackage{fontspec}
 \RequirePackage{xparse}
 \RequirePackage{enumitem}
 \RequirePackage{ragged2e}
-\RequirePackage{fontspec}
 \RequirePackage{unicode-math}
-\RequirePackage{xparse}
 
-% ---------- title fonts ----------
-% 专门给后置部分标题使用的楷体伪粗，解决楷体加粗的问题
-\newCJKfontfamily\QAUkaiTitle{KaiTi}[AutoFakeBold=2.2]
+% 宋体和楷体无独立粗体字形，显式指定合成粗体，避免回退到常规字重。
+\newCJKfontfamily\QAUsong{SimSun}[AutoFakeBold=1.2]
+\newCJKfontfamily\QAUkaiTitle{KaiTi}[AutoFakeBold=1.2]
+\IfFontExistsTF{NSimSun}
+  {\newCJKfontfamily\QAUnewSong{NSimSun}[FakeBold=1.2]}
+  {\PackageWarning{qau-thesis}{NSimSun missing; using SimSun for contents}%
+   \newCJKfontfamily\QAUnewSong{SimSun}[FakeBold=1.2]}
 
 % ---------- western text font fallback ----------
 % 正文西文字体：Times New Roman -> Tinos -> TeX Gyre Termes
@@ -51,7 +54,8 @@
 % ---------- math font fallback ----------
 % 数学字体单独设置；数学模式不会自动使用 Times New Roman
 \IfFontExistsTF{TeX Gyre Termes Math}
-{\setmathfont{TeX Gyre Termes Math}}
+{\setmathfont{TeX Gyre Termes Math}
+   \setmathfont[version=bold,FakeBold=1.2]{TeX Gyre Termes Math}}
 {
 	\IfFontExistsTF{XITS Math}
 	{\setmathfont{XITS Math}}
@@ -61,16 +65,6 @@
 		{}
 	}
 }
-
-\IfFontExistsTF{Monotype Corsiva}
-{\newfontfamily\qauCorsiva{Monotype Corsiva}}
-{\IfFontExistsTF{TeX Gyre Chorus}
-	{\newfontfamily\qauCorsiva{TeX Gyre Chorus}}
-	{\IfFontExistsTF{TeXGyreChorus}
-		{\newfontfamily\qauCorsiva{TeXGyreChorus}}
-		{\newfontfamily\qauCorsiva{Z003}}}}
-
-\newcommand{\QAUnewSong}{\songti}
 
 % ---------- thesis metadata ----------
 % 以下为模板默认占位信息；正常使用时建议统一在 qau-cover-info.tex 中覆盖。
@@ -152,72 +146,70 @@
 \newcommand{\QAUcoverlineKai}[2][5.1cm]{\underline{\makebox[#1][c]{\kaishu #2}}}
 \newcommand{\QAUcoverlineTimes}[2][5.1cm]{\underline{\makebox[#1][c]{{\qauTimes #2}}}}
 \newcommand{\QAUmetafield}[3][2.8cm]{#2\QAUcoverline[#1]{#3}}
-\newcommand{\QAUifemptyTF}[3]{\ifstrempty{#1}{#2}{#3}}
-\newcommand{\QAUacademicTitleText}{硕\hspace{0.70em}士\hspace{0.70em}学\hspace{0.70em}位\hspace{0.70em}论\hspace{0.70em}文}
-\newcommand{\QAUprofessionalTitleText}{硕\hspace{0.34em}士\hspace{0.34em}专\hspace{0.34em}业\hspace{0.34em}学\hspace{0.34em}位\hspace{0.34em}论\hspace{0.34em}文}
-\newcommand{\QAUlabelstyle}[1]{{\heiti\zihao{4}#1}}
-\newcommand{\QAUvaluestyle}[1]{{\kaishu\zihao{4}#1}}
-\newcommand{\QAUTimesValue}[1]{{\qauTimes\fontsize{14bp}{14bp}\selectfont #1}}
-\newcommand{\QAUcovertitleprofessional}{{\heiti\fontsize{31bp}{31bp}\selectfont \QAUprofessionalTitleText}}
-\newcommand{\QAUcovertitleacademic}{{\heiti\fontsize{31bp}{31bp}\selectfont \QAUacademicTitleText}}
+\newcommand{\QAUifemptyTF}[3]{\ifdefempty{#1}{#2}{#3}}
+% 附件 1 未单列字号的共用项参照附件 3。左右栏分别为四号宋体、小三楷体。
+\newcommand{\QAUlabelstyle}[1]{{\songti\zihao{4}#1}}
+\newcommand{\QAUcovervalue}[1]{\QAUcoverline[5.7cm]{\kaishu\zihao{-3}#1}}
+\newcommand{\QAUcovertype}[1]{{\heiti\zihao{-0}\makebox[0.76\textwidth][s]{\xeCJKsetup{CJKglue=\hfill}#1}\par}}
 
 % ---------- global text style ----------
-% 正文默认按小四、21bp 行距设置；若学校要求更新，优先在此处统一修改。
+% main.tex 的 linespread=1 使这里的基线距直接等于 PDF 磅值。
+\apptocmd{\normalsize}{\fontsize{12bp}{21bp}\selectfont}{}{}
 \AtBeginDocument{%
-  \songti
-  \fontsize{12bp}{21bp}\selectfont
+  \normalsize\QAUsong
   \setlength{\parindent}{2em}
   \setlength{\parskip}{0pt}
 }
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+% 附件 6--8 的目录与附件 10 的中英文表题基线距均约 23.37 bp。
+% 按样本取单倍 15.6 bp。固定 21 磅的段落单独指定，避免重复缩放。
+\newlength{\QAUline}
+\setlength{\QAUline}{15.6bp}
+\newcommand{\QAUfifthOneHalf}{\fontsize{10.5bp}{1.5\QAUline}\selectfont}
 
 % ---------- heading styles ----------
+% 节号栏宽 0.85 cm，换行时 ctex 根据栏宽自动悬挂对齐。
+\newcommand{\QAUsectionnumber}[1]{%
+  \settowidth{\@tempdima}{#1\hskip .25em}%
+  \ifdim\@tempdima<0.85cm \@tempdima=0.85cm\fi
+  \makebox[\@tempdima][l]{#1}}
 \ctexset{
   chapter={
-    name={第,章},
-    number=\arabic{chapter},
-    format=\centering\fangsong\fontsize{16bp}{48bp}\selectfont,
-    nameformat=\fangsong\fontsize{16bp}{48bp}\selectfont,
-    titleformat=\fangsong\fontsize{16bp}{48bp}\selectfont,
-    aftername=\quad,
-    beforeskip=-28pt,
-    afterskip=20pt,
-    pagestyle=qau
+    name={第,章}, number=\chinese{chapter},
+    format=\centering\fangsong\fontsize{16bp}{3\QAUline}\selectfont,
+    aftername=\quad, beforeskip=1.2bp, afterskip=16bp, pagestyle=qau
   },
   section={
-    format=\kaishu\fontsize{14bp}{28bp}\selectfont,
-    beforeskip=0pt,
-    afterskip=7pt
+    format=\kaishu\fontsize{14bp}{2\QAUline}\selectfont,
+    nameformat=\QAUsectionnumber, aftername={}, hang=true,
+    indent=0pt, beforeskip=0pt, afterskip=7bp
   },
   subsection={
     format=\heiti\fontsize{12bp}{21bp}\selectfont,
-    beforeskip=0pt,
-    afterskip=0pt
+    indent=0pt, beforeskip=0pt, afterskip=0pt
   },
   subsubsection={
     format=\heiti\fontsize{12bp}{21bp}\selectfont,
-    beforeskip=0pt,
-    afterskip=0pt
+    indent=0pt, beforeskip=0pt, afterskip=0pt
   }
 }
 
 % ---------- page style ----------
 \renewcommand{\chaptermark}[1]{\markboth{#1}{#1}}
 \renewcommand{\sectionmark}[1]{}
-
-\fancypagestyle{qaufront}{%
+\newcommand{\QAUpagenumber}{{\qauTimes\zihao{-5}\thepage}}
+\fancypagestyle{qaufooter}{%
   \fancyhf{}
-  \fancyhead[L]{\songti\zihao{5}青岛农业大学}
-  \fancyhead[R]{\songti\zihao{5}\nouppercase{\leftmark}}
-  \renewcommand{\headrulewidth}{0.4pt}
-  \fancyfoot[C]{\qauTimes\fontsize{10.5bp}{10.5bp}\selectfont\Roman{page}}
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[C]{\QAUpagenumber}
 }
-
 \fancypagestyle{qau}{%
   \fancyhf{}
   \fancyhead[L]{\songti\zihao{5}青岛农业大学}
   \fancyhead[R]{\songti\zihao{5}\nouppercase{\leftmark}}
   \renewcommand{\headrulewidth}{0.4pt}
-  \fancyfoot[C]{\qauTimes\fontsize{10.5bp}{10.5bp}\selectfont\thepage}
+  \fancyfoot[C]{\QAUpagenumber}
 }
 
 % ---------- figure/table/equation numbering ----------
@@ -229,8 +221,11 @@
 \renewcommand{\thetable}{\arabic{chapter}-\arabic{table}}
 \renewcommand{\theequation}{\arabic{chapter}-\arabic{equation}}
 
+\newcommand{\QAUcolumn}[2]{\shortstack[c]{#1\\#2}}
+\newcommand{\QAUtablevalue}[3]{%
+  \(#1\pm#2\)\rlap{\textsuperscript{#3}}}
 \DeclareCaptionLabelSeparator{qauspace}{\quad}
-\DeclareCaptionFont{qaucap}{\heiti\fontsize{10.5bp}{15.75bp}\selectfont}
+\DeclareCaptionFont{qaucap}{\heiti\QAUfifthOneHalf}
 \captionsetup{
   hypcap=false,
   font=qaucap,
@@ -243,129 +238,145 @@
 \captionsetup[table]{position=top,skip=8pt}
 \renewcommand{\figurename}{图}
 \renewcommand{\tablename}{表}
-
-% ---------- table of contents ----------
-% 目录缩进、字号、引导点均在此统一控制。
-\renewcommand{\contentsname}{目\hspace{1em}录}
-\setlength{\cftbeforechapskip}{0pt}
-\setlength{\cftbeforesecskip}{0pt}
-\setlength{\cftbeforesubsecskip}{0pt}
-\setlength{\cftchapindent}{0em}
-\setlength{\cftsecindent}{1.8em}
-\setlength{\cftsubsecindent}{3.6em}
-\setlength{\cftchapnumwidth}{4.0em}
-\setlength{\cftsecnumwidth}{2.8em}
-\setlength{\cftsubsecnumwidth}{3.8em}
-\renewcommand{\cftchapfont}{\QAUnewSong\fontsize{10.5bp}{13.5bp}\selectfont\bfseries}
-\renewcommand{\cftchappagefont}{\qauTimes\fontsize{10.5bp}{13.5bp}\selectfont}
-\renewcommand{\cftsecfont}{\QAUnewSong\fontsize{10.5bp}{13.5bp}\selectfont}
-\renewcommand{\cftsecpagefont}{\qauTimes\fontsize{10.5bp}{13.5bp}\selectfont}
-\renewcommand{\cftsubsecfont}{\QAUnewSong\fontsize{10.5bp}{13.5bp}\selectfont}
-\renewcommand{\cftsubsecpagefont}{\qauTimes\fontsize{10.5bp}{13.5bp}\selectfont}
-\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
-\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
-\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
-\renewcommand{\cftdotsep}{1.0}
+% 图表中英文共用一个计数器，英文题注随当前图表类型自动取号。
+\newcommand{\QAUcaptionEN}[1]{%
+  \par{\qauTimes\QAUfifthOneHalf\bfseries
+    \ifthenelse{\equal{\@captype}{figure}}{Fig.~\thefigure}{Table~\thetable}%
+    \enspace #1\par}}
 
 % ---------- front-matter titles ----------
 \newcommand{\QAUfrontmattertitle}[2]{%
   \markboth{#1}{#1}%
-  \vspace*{0.4cm}%
+  \vspace*{8bp}%
   {\centering #2\par}%
-  \vspace{1.0cm}%
+  \nobreak\vspace{16bp}%
 }
-
 \newcommand{\QAUabstracttitleCN}{%
-  \QAUfrontmattertitle{摘要}{{\heiti\fontsize{16bp}{48bp}\selectfont 摘\hspace{1em}要}}%
-}
-
+  \QAUfrontmattertitle{摘要}{\heiti\fontsize{16bp}{3\QAUline}\selectfont 摘\quad 要}}
 \newcommand{\QAUabstracttitleEN}{%
-  \QAUfrontmattertitle{ABSTRACT}{{\qauTimes\bfseries\fontsize{16bp}{48bp}\selectfont ABSTRACT}}%
-}
+  \QAUfrontmattertitle{Abstract}{\qauTimes\bfseries\fontsize{16bp}{3\QAUline}\selectfont Abstract}}
 
+% ---------- bilingual table of contents ----------
+% 英文条目复用当前章节的锚点。页码由 LaTeX 在输出该页时写入。
 \makeatletter
+\newcommand{\QAUenglishchapter}[1]{%
+  \addtocontents{toe}{\protect\Needspace{2\protect\baselineskip}}%
+  \QAUenglishline{#1}}
+\newcommand{\QAUenglishline}[1]{%
+  \addtocontents{toe}{\protect\QAUentocline{#1}{\thepage}{\@currentHref}}}
+\newcommand{\QAUchapter}[2]{\chapter{#1}\QAUenglishchapter{Chapter~\thechapter\quad #2}}
+\newcommand{\QAUsection}[2]{\section{#1}\QAUenglishline{\thesection\quad #2}}
+\newcommand{\QAUsubsection}[2]{\subsection{#1}\QAUenglishline{\thesubsection\quad #2}}
+
+% 同一版式、零左缩进。最后一行预留页码栏，长标题自然折行。
+\newcommand{\QAUtocline}[2]{%
+  \par\begingroup
+    \rightskip=3em \parfillskip=-3em \interlinepenalty=10000
+    \noindent #1\nobreak\hskip .4em
+    \leaders\hbox to .45em{\hss.\hss}\hfill
+    \nobreak\makebox[2.3em][r]{\qauTimes #2}\par
+  \endgroup}
+\newcommand{\QAUentocline}[3]{\QAUtocline{\hyperlink{#3}{#1}}{\hyperlink{#3}{#2}}}
+\newcommand{\QAUtocchapter}[2]{%
+  \Needspace{2\baselineskip}\QAUtocline{#1}{#2}}
+\newcommand{\QAUtocbody}{%
+  \qauTimes\QAUfifthOneHalf
+  \parindent=0pt \parskip=0pt}
 \newcommand{\QAUmanualtoc}{%
-	\markboth{目录}{目录}%
-	\vspace*{0.25cm}%
-	{\centering\kaishu\zihao{-3} 目\hspace{1em}录\par}%
-	\vspace{1.0\baselineskip}%
-	\begingroup
-	\QAUnewSong
-	\fontsize{10.5bp}{13.5bp}\selectfont
-	\setlength{\parskip}{6pt}
-	\setlength{\cftbeforechapskip}{0pt}
-	\setlength{\cftbeforesecskip}{0pt}
-	\setlength{\cftbeforesubsecskip}{0pt}
-	\@starttoc{toc}%
-	\endgroup
-}
+  \QAUfrontmattertitle{目录}{\QAUkaiTitle\bfseries\zihao{-3}目\quad 录}%
+  \begingroup
+    \QAUtocbody\QAUnewSong
+    \renewcommand{\numberline}[1]{##1\quad}%
+    \let\l@chapter\QAUtocchapter
+    \let\l@section\QAUtocline
+    \let\l@subsection\QAUtocline
+    \@starttoc{toc}%
+  \endgroup}
+\newcommand{\QAUmanualtoce}{%
+  \QAUfrontmattertitle{Contents}{\qauTimes\bfseries\zihao{-3}Contents}%
+  \begingroup\QAUtocbody\@starttoc{toe}\endgroup}
 \makeatother
 
-\newcommand{\QAUmanualtoce}{%
-  \markboth{CONTENTS}{CONTENTS}%
-  \vspace*{0.25cm}%
-  {\centering{\qauTimes\bfseries\fontsize{15bp}{15bp}\selectfont CONTENTS}\par}%
-  \vspace{1.0\baselineskip}%
-}
-
-\newcommand{\QAUentocline}[3][0em]{%
-	\noindent\hspace*{#1}%
-	{\qauTimes\fontsize{10.5bp}{12bp}\selectfont #2}%
-	\nobreak\leaders\hbox to .6em{\hss.\hss}\hfill%
-	{\qauTimes\fontsize{10.5bp}{12bp}\selectfont\pageref{#3}}%
-	\par\vspace{-1pt}%
-}
-\newcommand{\QAUentocchapter}[2]{\QAUentocline[0em]{#1}{#2}}
-\newcommand{\QAUentocsection}[2]{\QAUentocline[1.8em]{#1}{#2}}
-\newcommand{\QAUentocsubsection}[2]{\QAUentocline[3.6em]{#1}{#2}}
-
-% ---------- back-matter titles ----------
-\newcommand{\QAUbackmattertitle}[2]{%
+% ---------- back matter ----------
+\newcommand{\QAUbackmattertitle}[3]{%
   \clearpage
-  \markboth{#1}{#1}%
   \phantomsection\addcontentsline{toc}{chapter}{#1}%
-  \vspace*{8pt}%
-  {\centering #2\par}%
-  \vspace{8pt}%
-}
-
-\newcommand{\QAUchapterstar}[1]{%
-  \QAUbackmattertitle{#1}{{\fangsong\fontsize{16bp}{48bp}\selectfont #1}}%
-}
-
+  \QAUenglishline{#2}%
+  \QAUfrontmattertitle{#1}{#3}}
+\newcommand{\QAUchapterstar}[2]{%
+  \QAUbackmattertitle{#1}{#2}{\fangsong\fontsize{16bp}{3\QAUline}\selectfont #1}}
 \newcommand{\QAUappendixsetup}{%
   \appendix
-  \renewcommand{\chaptername}{附录}
   \renewcommand{\thefigure}{\Alph{chapter}.\arabic{figure}}
   \renewcommand{\thetable}{\Alph{chapter}.\arabic{table}}
   \renewcommand{\theequation}{\Alph{chapter}.\arabic{equation}}
-  \ctexset{chapter={name={附录,}, number=\Alph{chapter}, aftername=\quad}}
-}
-
-\newcommand{\QAUappendixchapter}[1]{%
-  \clearpage
-  \chapter{#1}
-}
+  \ctexset{chapter={name={附录,}, number=\Alph{chapter}, aftername=\quad}}}
+\newcommand{\QAUappendixchapter}[2]{%
+  \chapter{#1}\QAUenglishchapter{Appendix~\thechapter\quad #2}}
 
 % ---------- bibliography ----------
-% 参考文献标题样式与条目行距在此统一控制。
 \renewcommand{\bibname}{参考文献}
 \renewcommand{\bibsection}{%
-	\clearpage
-	\markboth{参考文献}{参考文献}%
-	\phantomsection\addcontentsline{toc}{chapter}{参考文献}%
-	\vspace*{0pt}%
-	{\centering{\heiti\fontsize{14bp}{42bp}\selectfont 参考文献}\par}%
-	\vspace{16pt}%
-}
-\setlength{\bibhang}{2em}
-\setlength{\bibsep}{8pt}
-\renewcommand{\bibfont}{\songti\fontsize{10.5bp}{10.5bp}\selectfont}
+  \QAUbackmattertitle{参考文献}{References}{\heiti\fontsize{14bp}{3\QAUline}\selectfont 参考文献}%
+  \label{chap:references}}
+\setlength{\bibhang}{21bp}
+\setlength{\bibsep}{0pt}
+\renewcommand{\bibfont}{\songti\qauTimes\fontsize{10.5bp}{\QAUline}\selectfont}
+\bibpunct{（}{）}{；}{a}{，}{；}
+
+% natbib 内置 sort 按文后序号排列。这里仅对同一引文中的键按年份排序，
+% 不改变文后“中文在前、英文在后”的作者顺序。缺年或尚未解析时排在末尾。
+\makeatletter
+\ExplSyntaxOn
+\cs_generate_variant:Nn \seq_set_from_clist:Nn { NV }
+\cs_generate_variant:Nn \regex_extract_once:nnNT { nVN }
+\cs_generate_variant:Nn \prop_put:Nnn { Nne }
+\cs_generate_variant:Nn \tl_item:Nn { cn }
+\seq_new:N \l_qau_cites_seq
+\prop_new:N \l_qau_years_prop
+\cs_new_protected:Npn \qau_sort_cites:
+  {
+    \seq_set_from_clist:NV \l_qau_cites_seq \NAT@cite@list
+    \int_compare:nNnT { \seq_count:N \l_qau_cites_seq } > {1}
+      {
+        \prop_clear:N \l_qau_years_prop
+        \seq_map_inline:Nn \l_qau_cites_seq
+          {
+            \prop_put:Nnn \l_qau_years_prop {##1} {2147483647}
+            \cs_if_exist:cT { b@##1\@extra@b@citeb }
+              {
+                \tl_set:Ne \l_tmpa_tl { \tl_item:cn { b@##1\@extra@b@citeb } {2} }
+                \regex_extract_once:nVNT { [0-9]{4} } \l_tmpa_tl \l_tmpa_seq
+                  {
+                    % 同年按文后顺序排，可同时保证 a、b 后缀有序。
+                    \prop_put:Nne \l_qau_years_prop {##1}
+                      { \int_eval:n { \seq_item:Nn \l_tmpa_seq {1} * 100000
+                                      + \tl_item:cn { b@##1\@extra@b@citeb } {1} } }
+                  }
+              }
+          }
+        \seq_sort:Nn \l_qau_cites_seq
+          {
+            \int_compare:nNnTF { \prop_item:Nn \l_qau_years_prop {##1} }
+                             > { \prop_item:Nn \l_qau_years_prop {##2} }
+              { \sort_return_swapped: } { \sort_return_same: }
+          }
+        \edef\NAT@cite@list{\seq_use:Nn \l_qau_cites_seq {,}}
+      }
+  }
+\cs_new_eq:NN \qau_natbib_cites:n \NAT@sort@cites
+\cs_set_protected:Npn \NAT@sort@cites #1 { \qau_natbib_cites:n {#1} \qau_sort_cites: }
+\ExplSyntaxOff
+% 全角标点已经留白，不再叠加西文空格。括注同年多篇保留完整年份。
+\patchcmd{\NAT@citex}{\NAT@aysep\NAT@spacechar}{\NAT@aysep\allowbreak}{}{}
+\patchcmd{\NAT@citex}{\NAT@hyper@{\NAT@exlab}}{\NAT@hyper@{\NAT@date}}{}{}
+\patchcmd{\NAT@citex}{\NAT@hyper@{\NAT@exlab}}{\NAT@hyper@{\NAT@date}}{}{}
+\makeatother
 
 % ---------- utility blocks ----------
 \newenvironment{QAUitemblock}[1]{%
 	\par\vspace{0.25\baselineskip}%
-	{\heiti\fontsize{12bp}{18bp}\selectfont #1}\par
+	{\heiti\fontsize{12bp}{21bp}\selectfont #1}\par
 	\vspace{0.1\baselineskip}%
 	\begin{list}{}{%
 			\setlength{\leftmargin}{3em}%
